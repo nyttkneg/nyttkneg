@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#9b4b42">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Nytt Kneg V22.3 – testprototyp</title>
+<title>Nytt Kneg – testprototyp</title>
 <style>
 :root{
  --r:#9b4b42;--b:#2b2924;--s:#d7c8b3;--bg:#f3eee6;--card:#fffaf3;
@@ -261,7 +261,7 @@ a{color:inherit}
   <button class="topbtn" onclick="login()">Redan registrerad? &nbsp; Logga in →</button>
 </header>
 <main id="app"></main>
-<footer>© 2026 Nytt Kneg · Det självklara valet till nytt kneg.<div class="appnote">V22.2 · Lokalt yrkesregister för Nytt Kneg.</div></footer>
+<footer>© 2026 Nytt Kneg · Det självklara valet till nytt kneg.<div class="appnote">Lokalt yrkesregister · V25.1</div></footer>
 </div>
 
 <script>
@@ -895,5 +895,111 @@ function nk225Esc(s){return afEsc(String(s||''));}
 /* One entry point everywhere: profile, job seeker and company. */
 function afOpen(target){nk225Open(target);}
 </script>
-</body>
+<script id="nk-v25-real-linear-selector">
+/* V25.1 – final linear category selector. Same real local AF hierarchy for both sides. */
+let nk25Target='';
+let nk25Path=[];
+
+function nk25Roots(){return (afData&&afData.data&&Array.isArray(afData.data.concepts))?afData.data.concepts:[];}
+function nk25Kids(n){return n&&Array.isArray(n.narrower)?n.narrower:[];}
+function nk25Label(n){return String((n&&(n.preferred_label||n.label||n.name))||'').trim();}
+function nk25Occ(n){return !!n&&(n.type==='occupation-name'||n.type==='occupation_name');}
+function nk25Selected(label){return (selectedOccupations[nk25Target]||[]).includes(label);}
+function nk25Esc(s){return afEsc(String(s||''));}
+
+function nk25CurrentNodes(){
+  return nk25Path.length ? nk25Kids(nk25Path[nk25Path.length-1]) : nk25Roots();
+}
+function nk25Open(target){
+  nk25Target=target; nk25Path=[];
+  document.getElementById('nk25Modal')?.remove();
+  const m=document.createElement('div');
+  m.id='nk25Modal'; m.className='afmodal';
+  m.innerHTML='<div class="afpanel nk-tree-modal">'+
+    '<div class="afhead"><div><b>Välj yrke</b><div class="muted" style="font-size:12px">Välj från yrkesregistret. Du kan välja flera.</div></div>'+
+    '<button class="afclose" type="button" onclick="document.getElementById(\'nk25Modal\')?.remove()">×</button></div>'+
+    '<input id="nk25Search" class="afsearch" placeholder="Sök yrke…" oninput="nk25Search(this.value)">'+
+    '<div id="nk25Road"></div><div id="nk25Body"></div></div>';
+  document.body.appendChild(m);
+  nk25Render();
+}
+function nk25Render(){
+  const body=document.getElementById('nk25Body'), road=document.getElementById('nk25Road');
+  if(!body)return;
+  const nodes=nk25CurrentNodes().filter(n=>nk25Label(n));
+  let h='';
+  if(nk25Path.length){
+    h+='<div class="nk-road-title">Din väg</div><div class="nk-road">';
+    h+='<button class="roadpill" type="button" onclick="nk25Root()">Alla yrken</button>';
+    nk25Path.forEach((n,i)=>{h+='<span class="arrow">›</span><button class="roadpill active" type="button" onclick="nk25Go('+i+')">'+nk25Esc(nk25Label(n))+'</button>';});
+    h+='</div>';
+  }
+  h+='<div class="nk25-linear-list">';
+  if(!nodes.length){h+='<p class="muted">Inga val på den här nivån.</p>';}
+  nodes.forEach((n,i)=>{
+    const label=nk25Label(n), kids=nk25Kids(n), occ=nk25Occ(n), sel=occ&&nk25Selected(label);
+    if(occ){
+      h+='<button type="button" class="nk25-occupation '+(sel?'selected':'')+'" onclick="nk25Click('+i+')"><span>'+nk25Esc(label)+'</span><span class="nk25-check">'+(sel?'✓':'')+'</span></button>';
+    }else{
+      h+='<button type="button" class="nk25-category '+(nk25Path.includes(n)?'active':'')+'" onclick="nk25Click('+i+')"><span>'+nk25Esc(label)+'</span><span class="nk25-arrow">'+(kids.length?'›':'')+'</span></button>';
+    }
+  });
+  h+='</div>';
+  body.innerHTML=h;
+}
+function nk25Root(){nk25Path=[];nk25Render();}
+function nk25Go(i){nk25Path=nk25Path.slice(0,i+1);nk25Render();}
+function nk25Click(i){
+  const nodes=nk25CurrentNodes().filter(n=>nk25Label(n)), n=nodes[i];
+  if(!n)return;
+  const label=nk25Label(n), kids=nk25Kids(n);
+  if(nk25Occ(n)){
+    if(!selectedOccupations[nk25Target])selectedOccupations[nk25Target]=[];
+    const a=selectedOccupations[nk25Target], j=a.indexOf(label);
+    if(j>=0)a.splice(j,1);else a.push(label);
+    v12SyncOccupationTags(nk25Target);
+    nk25Render();
+    return;
+  }
+  if(kids.length){nk25Path.push(n);nk25Render();}
+}
+function nk25Search(q){
+  const body=document.getElementById('nk25Body'); if(!body)return;
+  q=(q||'').trim().toLowerCase();
+  if(!q){nk25Render();return;}
+  const hits=[];
+  function walk(nodes,path){
+    (nodes||[]).forEach(n=>{
+      const l=nk25Label(n), next=l?path.concat([l]):path;
+      if(nk25Occ(n)&&l.toLowerCase().includes(q))hits.push({l,path:next});
+      walk(nk25Kids(n),next);
+    });
+  }
+  walk(nk25Roots(),[]);
+  body.innerHTML='<div class="nk25-linear-list">'+(hits.slice(0,150).map(x=>{
+    const sel=nk25Selected(x.l);
+    return '<button type="button" class="nk25-occupation '+(sel?'selected':'')+'" onclick="nk25PickSearch('+JSON.stringify(x.l).replace(/</g,'\\u003c')+')"><span>'+nk25Esc(x.l)+'<small>'+nk25Esc(x.path.slice(0,-1).join(' · '))+'</small></span><span class="nk25-check">'+(sel?'✓':'')+'</span></button>';
+  }).join('')||'<p class="muted">Inget yrke hittades.</p>')+'</div>';
+}
+function nk25PickSearch(label){
+  if(!selectedOccupations[nk25Target])selectedOccupations[nk25Target]=[];
+  const a=selectedOccupations[nk25Target],i=a.indexOf(label);if(i>=0)a.splice(i,1);else a.push(label);
+  v12SyncOccupationTags(nk25Target);nk25Search(document.getElementById('nk25Search')?.value||'');
+}
+/* This is now the one shared occupation selector everywhere. */
+afOpen=function(target){nk25Open(target);};
+</script>
+<style id="nk-v25-real-linear-css">
+.nk25-linear-list{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.nk25-category,.nk25-occupation{width:100%;min-height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;border-radius:11px;padding:10px 14px;cursor:pointer;font:inherit}
+.nk25-category{background:#fffdf9;border:1px solid #d2c7ba;color:#2b2924;font-weight:750}
+.nk25-category:hover{border-color:#9b4b42;background:#f8f2e9}
+.nk25-category.active{background:#607d61;border-color:#4e6850;color:#fff}
+.nk25-arrow{font-size:22px;font-weight:900}
+.nk25-occupation{background:#eee7dd;border:1px solid #d2c7ba;color:#2b2924;font-weight:700}
+.nk25-occupation:hover{border-color:#9b4b42}
+.nk25-occupation.selected{background:#607d61;border-color:#4e6850;color:#fff;font-weight:900}
+.nk25-check{min-width:22px;text-align:right;font-size:19px;font-weight:900}
+.nk25-occupation small{display:block;font-size:11px;opacity:.7;margin-top:3px}
+</style></body>
 </html>
