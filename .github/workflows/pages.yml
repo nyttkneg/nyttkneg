@@ -24,6 +24,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Import Arbetsförmedlingens kompetensregister
+        run: |
+          mkdir -p data
+          curl -L --fail --retry 3 "https://data.arbetsformedlingen.se/taxonomy/version/latest/query/ssyk-level-4-with-related-skills-and-occupations/ssyk-level-4-with-related-skills-and-occupations.json" -o data/af-skills-by-occupation.json
+          python - <<'PY'
+          import json
+          src=json.load(open('data/af-skills-by-occupation.json',encoding='utf-8'))
+          by_occ={}
+          skills={}
+          def walk(nodes):
+              for n in nodes or []:
+                  label=n.get('preferred_label') or n.get('label') or n.get('name')
+                  if n.get('type')=='ssyk-level-4' and label:
+                      vals=[]
+                      for s in n.get('related',[]) or []:
+                          if s.get('type')=='skill' and s.get('preferred_label'):
+                              vals.append(s['preferred_label']); skills[s['preferred_label']]=s.get('id','')
+                      by_occ[label]=sorted(set(vals),key=str.casefold)
+                  walk(n.get('narrower',[]))
+          walk(src.get('data',{}).get('concepts',[]))
+          prefixes=['Arbete på väg','Truck','YKB','ADR','Heta arbeten','Fallskydd','Lift','Säkra lyft','Motorsåg','Röjsåg','Grävmaskin','Hjullastare','Teleskoplastare','Skotare','Första hjälpen','Svetsning']
+          groups={}
+          used=set()
+          for p in prefixes:
+              vals=sorted([x for x in skills if x.casefold()==p.casefold() or x.casefold().startswith(p.casefold()+' ') or x.casefold().startswith(p.casefold()+',') or x.casefold().startswith(p.casefold()+':')],key=str.casefold)
+              if vals: groups[p]=vals; used.update(vals)
+          groups['Övriga kompetenser']=sorted([x for x in skills if x not in used],key=str.casefold)
+          out={'skills':sorted(skills,key=str.casefold),'byOccupation':by_occ,'groups':groups}
+          json.dump(out,open('data/competencies.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+          print('Imported',len(skills),'skills and',len(by_occ),'occupations')
+          PY
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
