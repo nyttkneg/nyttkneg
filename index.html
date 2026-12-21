@@ -1111,5 +1111,51 @@ function nkAuthToggle(item){
 .nk-auth-option.selected .nk-auth-box{border-color:#fff;background:#fff;color:#4e6850}
 @media(max-width:700px){.nk-auth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.nk-auth-grid{grid-template-columns:1fr}}
+</style><script id="nk-v27-real-competencies">
+let nkRealComp=null;
+async function nkLoadRealComp(){
+ if(nkRealComp)return nkRealComp;
+ try{const res=await fetch('data/competencies.json',{cache:'no-store'});if(!res.ok)throw new Error('load');nkRealComp=await res.json();return nkRealComp;}
+ catch(e){return null;}
+}
+async function nkCompOpenReal(target){
+ const old=document.getElementById('v12CompModal');old?.remove();
+ const m=document.createElement('div');m.id='v12CompModal';m.className='afmodal';
+ m.innerHTML='<div class="afpanel nk-comp-panel"><div class="afhead"><div><b>Välj kompetenser</b><div class="muted" style="font-size:12px">Välj det som stämmer. Du kan välja flera.</div></div><button class="afclose" onclick="document.getElementById(\'v12CompModal\')?.remove()">×</button></div><input id="nkCompSearch" class="afsearch" placeholder="Sök bland kompetenser…" oninput="nkCompSearchReal(this.value,\''+target+'\')"><div id="nkCompBody"><p class="muted">Laddar kompetenser…</p></div><div class="afhint">Tryck en gång för att välja. Tryck igen för att ta bort.</div></div>';
+ document.body.appendChild(m);
+ await nkLoadRealComp(); nkCompRenderReal(target,'');
+}
+function nkCompSelectedReal(target){const el=document.getElementById(nkCompStore(target));return el?[...el.querySelectorAll('[data-skill]')].map(x=>x.dataset.skill):[]}
+function nkCompRenderReal(target,q){
+ const body=document.getElementById('nkCompBody');if(!body)return;
+ const d=nkRealComp;if(!d){body.innerHTML='<p class="muted">Kompetensregistret kunde inte laddas.</p>';return;}
+ q=(q||'').trim().toLowerCase();const sel=nkCompSelectedReal(target);
+ let groups=d.groups||{'Övriga kompetenser':d.skills||[]},h='';
+ Object.entries(groups).forEach(([cat,items])=>{
+   const hits=(items||[]).filter(x=>!q||x.toLowerCase().includes(q));
+   if(!hits.length)return;
+   h+='<div class="nk-real-cat"><button type="button" class="nk-real-cat-row" onclick="this.parentElement.classList.toggle(\'open\')"><span>'+afEsc(cat)+'</span><span>›</span></button><div class="nk-real-sub">';
+   hits.forEach(x=>{const s=sel.includes(x);h+='<button type="button" class="nk-comp-chip '+(s?'selected':'')+'" data-comp="'+afEsc(x)+'" onclick="nkCompToggleReal(this,\''+target+'\',event)">'+afEsc(x)+(s?' ✓':'')+'</button>';});
+   h+='</div></div>';
+ });
+ body.innerHTML=h||'<p class="muted">Ingen kompetens hittades.</p>';
+}
+function nkCompSearchReal(q,target){nkCompRenderReal(target,q)}
+function nkCompToggleReal(btn,target,e){
+ e?.stopPropagation();const value=btn.dataset.comp,id=nkCompStore(target),el=document.getElementById(id);if(!el)return;
+ const ex=[...el.querySelectorAll('[data-skill]')].find(x=>x.dataset.skill===value);
+ if(ex)ex.remove();else el.insertAdjacentHTML('beforeend','<span class="tagchip" data-skill="'+afEsc(value)+'">'+afEsc(value)+'</span>');
+ nkCompRenderReal(target,document.getElementById('nkCompSearch')?.value||'');
+}
+v12OpenCompetencies=function(target){nkCompOpenReal(target);}
+</script>
+<style id="nk-v27-real-competencies-css">
+.nk-real-cat{margin:0 0 6px}
+.nk-real-cat-row{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;border:1px solid #d2c7ba;border-radius:11px;background:#fffdf9;color:#2b2924;padding:10px 14px;font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.nk-real-cat.open .nk-real-cat-row{background:#607d61;border-color:#4e6850;color:#fff}
+.nk-real-sub{display:none;padding:7px 0 4px;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.nk-real-cat.open .nk-real-sub{display:grid}
+@media(max-width:700px){.nk-real-sub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.nk-real-sub{grid-template-columns:1fr}}
 </style></body>
 </html>
