@@ -239,6 +239,20 @@ a{color:inherit}
 }
 </style>
 
+
+<style id="nk-v25-linear-categories">
+/* V25 – yrkeskategorier som rena rader. Yrken behåller kompakt knappgrid. */
+.nk-v25-list{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
+.nk-v25-list .nk-v25-row{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;border:1px solid #d2c7ba;background:#fffdf9;color:var(--b);border-radius:11px;padding:10px 14px;font-size:14px;font-weight:750;cursor:pointer;box-sizing:border-box;transition:.12s}
+.nk-v25-list .nk-v25-row:hover{border-color:var(--r);background:#f8f2e9}
+.nk-v25-list .nk-v25-row.path{background:var(--g);border-color:var(--gd);color:#fff}
+.nk-v25-list .nk-v25-row .nk-arrow{font-size:20px;line-height:1;font-weight:900;flex:0 0 auto}
+.nk-v25-list .nk-v25-row .nk-label{min-width:0;line-height:1.25}
+.nk-v25-list .nk-v25-row .nk-check{font-size:18px;font-weight:900;flex:0 0 auto}
+@media(max-width:600px){
+ .nk-v25-list .nk-v25-row{min-height:50px;padding:10px 13px;font-size:14px}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -838,12 +852,12 @@ function nk225Render(){
     html+='</div>';
   }
   const title=nk225Path.length?nk225Short(nk225Label(nk225AllPathNodes().at(-1)),level-1):'Välj en kategori';
-  html+=`<section class="nk-level ${level?'nested':''}"><div class="nk-level-title">${nk225Esc(title)}</div><div class="nk-pillgrid">`;
+  html+=`<section class="nk-level ${level?'nested':''}"><div class="nk-level-title">${nk225Esc(title)}</div><div class="${level>=2?'nk-pillgrid':'nk-v25-list'}">`;
   const visible=nodes.filter(n=>nk225Label(n));
   if(!visible.length){html+='<p class="muted">Inga val på den här nivån.</p>';}else{
     visible.forEach((n,i)=>{
       const label=nk225Label(n),kids=nk225Kids(n),occ=nk225IsOcc(n),sel=occ&&nk225Selected(label);
-      html+=`<button type="button" class="nk-pill ${occ?'occupation ':''}${sel?'selected':''}" onclick="nk225Click(${i})"><span>${nk225Esc(nk225Short(label,level))}</span>${sel?'<span class="check">✓</span>':kids.length?'<span class="nk-arrow">›</span>':''}</button>`;
+      if(level<2){html+=`<button type="button" class="nk-v25-row ${kids.length?'':'path'}" onclick="nk225Click(${i})"><span class="nk-label">${nk225Esc(nk225Short(label,level))}</span>${kids.length?'<span class="nk-arrow">›</span>':''}</button>`;}else{html+=`<button type="button" class="nk-pill ${occ?'occupation ':''}${sel?'selected':''}" onclick="nk225Click(${i})"><span>${nk225Esc(nk225Short(label,level))}</span>${sel?'<span class="check">✓</span>':kids.length?'<span class="nk-arrow">›</span>':''}</button>`;}
     });
   }
   html+='</div>';
