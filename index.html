@@ -1001,5 +1001,60 @@ afOpen=function(target){nk25Open(target);};
 .nk25-occupation.selected{background:#607d61;border-color:#4e6850;color:#fff;font-weight:900}
 .nk25-check{min-width:22px;text-align:right;font-size:19px;font-weight:900}
 .nk25-occupation small{display:block;font-size:11px;opacity:.7;margin-top:3px}
+</style><script id="nk-v26-competencies">
+/* V26 – simple shared competence picker. Same choices for applicant and company. */
+const nkCompetencies={
+  'Bygg & anläggning':['Snickeri','Bygg','Montage','Anläggning','Markarbete','Grundarbete','VA-arbete','Arbete på väg','Hjullastare','Grävmaskin','Teleskoplastare'],
+  'Maskin & skog':['Maskinförare','Grävmaskin','Hjullastare','Teleskoplastare','Skotare','Motorsågskort','Röjsågskort','Traktor'],
+  'Transport & lager':['Truck','YKB','ADR','Digitalt förarkort','Färdskrivarkort','Lagerarbete','Terminalarbete','Lastning & lossning'],
+  'Industri & teknik':['Svetsning','Travers','Säkra lyft','Maskinunderhåll','Produktion','Processteknik','Finmekanik'],
+  'Service & försäljning':['Kundservice','Försäljning','Butik','Kassa','Restaurang','Café','Städning'],
+  'Administration & kontor':['Administration','Ekonomi','Orderhantering','Planering','Dokumentation','Reception'],
+  'Digitalt':['Microsoft Office','Excel','IT','Systemvana','Digital administration'],
+  'Säkerhet & arbetsmiljö':['Heta arbeten','Fallskydd','Lift','Första hjälpen','Arbetsmiljö'],
+  'Vård & omsorg':['Omvårdnad','Vårdarbete','Dokumentation','Bemötande'],
+  'Ledarskap':['Arbetsledning','Personalansvar','Projektledning','Planering'],
+  'Natur, park & grönyta':['Grönyteskötsel','Parkskötsel','Trädgård','Markarbete','Motorsågskort','Röjsågskort']
+};
+function nkCompStore(target){return target==='candidate'?'profileSkills':'companySkills'}
+function nkCompSelected(target){const el=document.getElementById(nkCompStore(target));return el?[...el.querySelectorAll('[data-skill]')].map(x=>x.dataset.skill):[]}
+function nkCompOpen(target){
+ const old=document.getElementById('v12CompModal');old?.remove();
+ const m=document.createElement('div');m.id='v12CompModal';m.className='afmodal';
+ m.innerHTML='<div class="afpanel nk-comp-panel"><div class="afhead"><div><b>Välj kompetenser</b><div class="muted" style="font-size:12px">Välj det som stämmer. Du kan välja flera.</div></div><button class="afclose" onclick="document.getElementById(\'v12CompModal\')?.remove()">×</button></div><input id="nkCompSearch" class="afsearch" placeholder="Sök bland kompetenser…" oninput="nkCompSearch(this.value,\''+target+'\')"><div id="nkCompBody"></div><div class="afhint">Tryck en gång för att välja. Tryck igen för att ta bort.</div></div>';
+ document.body.appendChild(m);nkCompRender(target,'');
+}
+function nkCompRender(target,q){
+ const body=document.getElementById('nkCompBody');if(!body)return;
+ q=(q||'').trim().toLowerCase();const selected=nkCompSelected(target);
+ let h='';
+ Object.entries(nkCompetencies).forEach(([cat,items])=>{
+   const hits=items.filter(x=>!q||x.toLowerCase().includes(q));
+   if(!hits.length)return;
+   h+='<div class="nk-comp-cat"><div class="nk-comp-cat-title">'+afEsc(cat)+'</div><div class="nk-comp-grid">';
+   hits.forEach(x=>{const s=selected.includes(x);h+='<button type="button" class="nk-comp-chip '+(s?'selected':'')+'" data-comp="'+afEsc(x)+'" onclick="nkCompToggle(this,\''+target+'\')">'+afEsc(x)+(s?' ✓':'')+'</button>';});
+   h+='</div></div>';
+ });
+ body.innerHTML=h||'<p class="muted">Ingen kompetens hittades.</p>';
+}
+function nkCompSearch(q,target){nkCompRender(target,q)}
+function nkCompToggle(btn,target){
+ const value=btn.dataset.comp,id=nkCompStore(target),el=document.getElementById(id);if(!el)return;
+ const existing=[...el.querySelectorAll('[data-skill]')].find(x=>x.dataset.skill===value);
+ if(existing)existing.remove();else el.insertAdjacentHTML('beforeend','<span class="tagchip" data-skill="'+afEsc(value)+'">'+afEsc(value)+'</span>');
+ nkCompRender(target,document.getElementById('nkCompSearch')?.value||'');
+}
+v12OpenCompetencies=function(target){nkCompOpen(target);}
+</script>
+<style id="nk-v26-competencies-css">
+.nk-comp-panel{max-width:760px}
+.nk-comp-cat{margin:0 0 15px}
+.nk-comp-cat-title{font-size:13px;font-weight:900;color:#403c35;margin:0 0 7px;padding-left:2px}
+.nk-comp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.nk-comp-chip{min-height:42px;border:1px solid #d2c7ba;border-radius:10px;background:#fffdf9;color:#2b2924;padding:8px 10px;text-align:left;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.nk-comp-chip:hover{border-color:#9b4b42}
+.nk-comp-chip.selected{background:#607d61;border-color:#4e6850;color:#fff;font-weight:900}
+@media(max-width:700px){.nk-comp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.nk-comp-grid{grid-template-columns:1fr}}
 </style></body>
 </html>
