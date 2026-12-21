@@ -428,11 +428,11 @@ function afSelected(name){
  <label>Hur långt kan du tänka dig att pendla?</label><input class="range" type="range" min="5" max="100" step="5" value="${distance}" oninput="distance=this.value;document.getElementById('dv').textContent=this.value+' km'"><div class="rangeval" id="dv">${distance} km</div>
  <label>Vad jobbar du med / vad kan du?</label>
  <div class="occbox"><button class="btn light" type="button" onclick="afOpen('profile')">+ Välj yrke</button><div id="profileOcc" class="tags"></div><div class="occ-note">Välj yrket generellt. Du behöver inte ange mer än du själv vill.</div></div>
-<div style="margin-top:12px"><button class="btn light" type="button" onclick="v12OpenCompetencies('candidate')">+ Välj kompetenser</button> <button class="btn light" type="button" onclick="nkAuthOpen('candidate')">+ Välj behörigheter</button><div id="profileSkills" class="tags"></div></div>
+<div style="margin-top:12px"><button class="btn light" type="button" onclick="v12OpenCompetencies('candidate')">+ Välj kompetenser</button> <button id="candidateAuthBtn" class="btn light" type="button" onclick="nkAuthOpen('candidate')">+ Välj behörigheter</button><div id="profileSkills" class="tags"></div><div id="profileAuth" class="tags"></div></div>
  <label>Berätta lite om dig själv<textarea>Praktiskt lagd och van vid bygg och snickeri.</textarea></label>
  <div class="actions"><button class="btn primary" onclick="jobStep2()">Nästa →</button></div></div></div>`;
 }
-function jobStep2(){app.innerHTML=`<button class="back" onclick="jobProfile()">← Tillbaka</button><div class="detail"><span class="badge">2 av 5</span><h2>Erfarenhet & kompetenser</h2><div class="card form"><label>Erfarenhet</label><input type="range" min="0" max="20" value="8"><div class="rangeval">8 år</div><label>Behörigheter & körkort</label><div class="chips">${['B-körkort – manuell','Heta arbeten','Fallskydd','Arbete på väg','Truck'].map(x=>`<button class="chip on" onclick="this.classList.toggle('on')">${x}</button>`).join('')}</div><label>Vad vill du jobba med?</label>
+function jobStep2(){app.innerHTML=`<button class="back" onclick="jobProfile()">← Tillbaka</button><div class="detail"><span class="badge">2 av 5</span><h2>Erfarenhet & kompetenser</h2><div class="card form"><label>Erfarenhet</label><input type="range" min="0" max="20" value="8"><div class="rangeval">8 år</div><label>Behörigheter & körkort</label><button id="step2AuthBtn" class="btn light" type="button" onclick="nkAuthOpen('candidate')">+ Välj behörigheter</button><div id="step2Auth" class="tags"></div><label>Vad vill du jobba med?</label>
  <div class="occbox"><button class="btn light" type="button" onclick="afOpen('want')">+ Välj yrke</button><div id="wantOcc" class="tags"></div><div class="occ-note">Du kan välja flera yrken.</div></div><button class="btn primary" onclick="jobStep3()">Nästa →</button></div></div>`}
 function jobStep3(){app.innerHTML=`<button class="back" onclick="jobStep2()">← Tillbaka</button><div class="detail"><span class="badge">3 av 5</span><h2>Vad söker du?</h2><div class="card form"><label>Anställningsform</label><div class="chips">${['Heltid','Deltid','Timanställning','Praktik'].map((x,i)=>`<button class="chip ${i===0?'on':''}" onclick="this.classList.toggle('on')">${x}</button>`).join('')}</div><label>Start</label><div class="chips">${['Omgående','Inom 1 månad','Inom 3 månader','Jag anger datum'].map((x,i)=>`<button class="chip ${i===0?'on':''}" onclick="this.classList.toggle('on')">${x}</button>`).join('')}</div><label>Kväll / helg</label><div class="chips">${['Ja','Nej','Ibland'].map((x,i)=>`<button class="chip ${i===2?'on':''}" onclick="this.classList.toggle('on')">${x}</button>`).join('')}</div><button class="btn primary" onclick="jobStep4()">Nästa →</button></div></div>`}
 function jobStep4(){app.innerHTML=`<button class="back" onclick="jobStep3()">← Tillbaka</button><div class="detail"><span class="badge">4 av 5</span><h2>Dokument</h2><div class="card form"><label>CV<input type="file"></label><label>Personligt brev<input type="file"></label><div class="notice"><b>Dina dokument visas för företaget när ni matchar.</b></div><button class="btn primary" onclick="jobReview()">Nästa →</button></div></div>`}
@@ -454,7 +454,7 @@ function companyProfile(){app.innerHTML=`<button class="back" onclick="companyRe
 function companyDashboard(){routeType='company';app.innerHTML=`<button class="back" onclick="home()">← Till startsidan</button><div class="itemhead"><div><h2>Bergslagens Bygg</h2><p class="muted">Företagsprofil</p></div><button class="btn primary" onclick="createJob()">+ Skapa jobb</button></div><div class="grid2"><div class="card"><h3>Snickare – heltid</h3><p class="muted">Örebro med omnejd · 18–35 km från sökande</p><div class="match">3 kandidater</div><button class="btn light" onclick="companyCandidates()">Visa kandidater →</button></div><div class="card"><h3>Företagsprofil</h3><p class="muted">Bergslagens Bygg · Örebro</p><button class="btn light" onclick="companyProfile()">Ändra profil</button></div></div>`}
 function createJob(){app.innerHTML=`<button class="back" onclick="companyDashboard()">← Tillbaka</button><div class="detail"><h2>Skapa jobb</h2><div class="card form"><label>Jobbtitel<input value="Snickare – heltid"></label><label>Yrkesområde / vad söker ni?</label>
  <div class="occbox"><button class="btn light" type="button" onclick="afOpen('company')">+ Välj yrke</button><div id="companyOcc" class="tags"></div><div class="occ-note">Företaget kan ange exakt det yrke som tjänsten gäller. Övriga detaljer kan tas i kontakten.</div></div>
-<div style="margin-top:12px"><div class="muted" style="font-size:13px;margin-bottom:6px">Kompetenser som behövs</div><button class="btn light" type="button" onclick="v12OpenCompetencies('company')">+ Välj kompetenser</button> <button class="btn light" type="button" onclick="nkAuthOpen('company')">+ Välj behörigheter</button><div id="companySkills" class="tags"></div></div><label>Anställningsform</label><div class="chips">${['Heltid','Deltid','Timanställning'].map((x,i)=>`<button class="chip ${i===0?'on':''}" onclick="this.classList.toggle('on')">${x}</button>`).join('')}</div><label>Var kommer jobbet att utföras?</label><select><option>På företagets huvudkontor</option><option>På annan fast arbetsplats</option><option>På olika platser / ute hos kund</option><option>Arbetsplatsen varierar</option></select><label>Arbetsplats / adress<input value="Örebro"></label><div class="appnote">Avstånd räknas mot den faktiska arbetsplatsen, inte företagets huvudkontor.</div><label>Start<input value="Omgående"></label><label>Lön<input value="Enligt överenskommelse"></label><label>Om jobbet<textarea>Varierande snickeriarbeten inom Örebro med omnejd.</textarea></label><button class="btn primary" onclick="publishJob()">Nästa →</button></div></div>`}
+<div style="margin-top:12px"><div class="muted" style="font-size:13px;margin-bottom:6px">Kompetenser som behövs</div><button class="btn light" type="button" onclick="v12OpenCompetencies('company')">+ Välj kompetenser</button> <button id="companyAuthBtn" class="btn light" type="button" onclick="nkAuthOpen('company')">+ Välj behörigheter</button><div id="companySkills" class="tags"></div><div id="companyAuth" class="tags"></div></div><label>Anställningsform</label><div class="chips">${['Heltid','Deltid','Timanställning'].map((x,i)=>`<button class="chip ${i===0?'on':''}" onclick="this.classList.toggle('on')">${x}</button>`).join('')}</div><label>Var kommer jobbet att utföras?</label><select><option>På företagets huvudkontor</option><option>På annan fast arbetsplats</option><option>På olika platser / ute hos kund</option><option>Arbetsplatsen varierar</option></select><label>Arbetsplats / adress<input value="Örebro"></label><div class="appnote">Avstånd räknas mot den faktiska arbetsplatsen, inte företagets huvudkontor.</div><label>Start<input value="Omgående"></label><label>Lön<input value="Enligt överenskommelse"></label><label>Om jobbet<textarea>Varierande snickeriarbeten inom Örebro med omnejd.</textarea></label><button class="btn primary" onclick="publishJob()">Nästa →</button></div></div>`}
 function publishJob(){app.innerHTML=`<button class="back" onclick="createJob()">← Tillbaka</button><div class="detail"><h2>Kontrollera & publicera</h2><div class="card"><h3>Snickare – heltid</h3><p>📍 Örebro med omnejd</p><p>Heltid · Omgående</p><p class="muted">Varierande snickeriarbeten inom Örebro med omnejd.</p><div class="actions"><button class="btn light" onclick="createJob()">Ändra</button><button class="btn primary" onclick="companyCandidates()">✓ Publicera jobb</button></div></div></div>`}
 function companyCandidates(){app.innerHTML=`<button class="back" onclick="companyDashboard()">← Tillbaka</button><div class="itemhead"><div><h2>Kandidater</h2><p class="muted">Snickare – heltid · sorterade efter matchning</p></div><select style="width:auto;margin:0" onchange="companyCandidates()"><option>Bästa match först</option><option>Närmast först</option><option>Mest erfarenhet</option></select></div><div class="list">
  ${candidateCard('anders','92%')} ${candidateCard('mikael','86%')} ${candidateCard('johan','79%')}
@@ -1157,5 +1157,83 @@ v12OpenCompetencies=function(target){nkCompOpenReal(target);}
 .nk-real-cat.open .nk-real-sub{display:grid}
 @media(max-width:700px){.nk-real-sub{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.nk-real-sub{grid-template-columns:1fr}}
-</style></body>
+</style><script id="nk-v28-auth-fix-and-category-ui">
+/* V28 – behörigheter are real selections: visible, reversible and shared. */
+nkAuth.Körkort={
+  'B-körkort':['Manuell','Automat']
+};
+
+function nkAuthSelectedCount(target){return (nkAuthSelected[target]||[]).length;}
+function nkAuthSync(target){
+  const ids=target==='candidate'?['profileAuth','step2Auth']:['companyAuth'];
+  const arr=nkAuthSelected[target]||[];
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=arr.map(x=>'<span class="tagchip" data-authorization="'+afEsc(x)+'">'+afEsc(x)+' <b>✓</b></span>').join('');
+  });
+  const btnIds=target==='candidate'?['candidateAuthBtn','step2AuthBtn']:['companyAuthBtn'];
+  btnIds.forEach(id=>{
+    const b=document.getElementById(id);
+    if(b) b.textContent=arr.length?('Ändra behörigheter · '+arr.length+' valda'):'+ Välj behörigheter';
+  });
+}
+const _nkAuthRenderOld=nkAuthRender;
+nkAuthRender=function(){
+  _nkAuthRenderOld();
+  nkAuthSync(nkAuthTarget);
+};
+const _nkAuthToggleOld=nkAuthToggle;
+nkAuthToggle=function(item){
+  _nkAuthToggleOld(item);
+  nkAuthSync(nkAuthTarget);
+};
+/* Keep selections visible even when the modal is reopened. */
+const _nkAuthOpenOld=nkAuthOpen;
+nkAuthOpen=function(target){
+  _nkAuthOpenOld(target);
+  nkAuthSync(target);
+};
+
+/* V28 – use Arbetsförmedlingens skill-headline hierarchy instead of ad-hoc mixed groups. */
+function nkCompCategoryOrder(groups){
+  const preferred=['Arbete på väg','Certifikat/licenser','Yrkesbevis/examen','Körkort','Maskiner','Transport','Säkerhet','Arbetsmiljö','Bygg','Anläggning','Skog','Trädgård','IT','Administration','Service'];
+  const keys=Object.keys(groups||{});
+  return keys.sort((a,b)=>{
+    const ai=preferred.findIndex(x=>a.toLowerCase().includes(x.toLowerCase()));
+    const bi=preferred.findIndex(x=>b.toLowerCase().includes(x.toLowerCase()));
+    if(ai!==-1&&bi===-1)return -1;if(ai===-1&&bi!==-1)return 1;if(ai!==-1&&bi!==-1)return ai-bi;
+    if(a==='Övriga kompetensord')return 1;if(b==='Övriga kompetensord')return -1;
+    return a.localeCompare(b,'sv');
+  });
+}
+const _nkCompRenderRealOld=nkCompRenderReal;
+nkCompRenderReal=function(target,q){
+  const body=document.getElementById('nkCompBody'); if(!body||!nkRealComp)return;
+  q=(q||'').trim().toLowerCase();
+  const sel=nkCompSelectedReal(target), groups=nkRealComp.groups||{};
+  let h='';
+  nkCompCategoryOrder(groups).forEach(cat=>{
+    const hits=(groups[cat]||[]).filter(x=>!q||x.toLowerCase().includes(q));
+    if(!hits.length)return;
+    h+='<div class="nk-real-cat"><button type="button" class="nk-real-cat-row" onclick="this.parentElement.classList.toggle(\\'open\\')"><span>'+afEsc(cat)+'</span><span class="nk-real-chevron">›</span></button><div class="nk-real-sub">';
+    hits.forEach(x=>{
+      const s=sel.includes(x);
+      h+='<button type="button" class="nk-comp-chip '+(s?'selected':'')+'" data-comp="'+afEsc(x)+'" onclick="nkCompToggleReal(this,\\''+target+'\\',event)">'+afEsc(x)+(s?' ✓':'')+'</button>';
+    });
+    h+='</div></div>';
+  });
+  body.innerHTML=h||'<p class="muted">Ingen kompetens hittades.</p>';
+};
+nkAuthSync('candidate');nkAuthSync('company');
+</script>
+<style id="nk-v28-auth-category-css">
+.nk-auth-option.selected{background:#607d61!important;border-color:#4e6850!important;color:#fff!important;box-shadow:0 1px 5px rgba(78,104,80,.15)}
+.nk-auth-option.selected .nk-auth-box{border-color:#fff!important;background:#fff!important;color:#4e6850!important}
+.nk-real-cat-row{transition:.12s}
+.nk-real-cat.open .nk-real-cat-row{background:#607d61;color:#fff}
+.nk-real-chevron{font-size:22px;font-weight:900}
+.nk-real-sub{padding:8px 0 5px}
+.nk-comp-chip.selected{background:#607d61!important;border-color:#4e6850!important;color:#fff!important}
+</style>
+</body>
 </html>
