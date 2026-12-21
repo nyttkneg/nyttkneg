@@ -28,11 +28,14 @@ jobs:
         run: |
           mkdir -p data
           curl -L --fail --retry 3 "https://data.arbetsformedlingen.se/taxonomy/version/latest/query/ssyk-level-4-with-related-skills-and-occupations/ssyk-level-4-with-related-skills-and-occupations.json" -o data/af-skills-by-occupation.json
+          curl -L --fail --retry 3 "https://data.arbetsformedlingen.se/taxonomy/version/latest/query/skills-with-related-skill-headlines-and-ssyk-level-4-groups/skills-with-related-skill-headlines-and-ssyk-level-4-groups.json" -o data/af-skills-with-headlines.json
           python - <<'PY'
           import json
           src=json.load(open('data/af-skills-by-occupation.json',encoding='utf-8'))
+          headline_src=json.load(open('data/af-skills-with-headlines.json',encoding='utf-8'))
           by_occ={}
           skills={}
+          groups={}
           def walk(nodes):
               for n in nodes or []:
                   label=n.get('preferred_label') or n.get('label') or n.get('name')
@@ -44,16 +47,27 @@ jobs:
                       by_occ[label]=sorted(set(vals),key=str.casefold)
                   walk(n.get('narrower',[]))
           walk(src.get('data',{}).get('concepts',[]))
-          prefixes=['Arbete på väg','Truck','YKB','ADR','Heta arbeten','Fallskydd','Lift','Säkra lyft','Motorsåg','Röjsåg','Grävmaskin','Hjullastare','Teleskoplastare','Skotare','Första hjälpen','Svetsning']
-          groups={}
-          used=set()
-          for p in prefixes:
-              vals=sorted([x for x in skills if x.casefold()==p.casefold() or x.casefold().startswith(p.casefold()+' ') or x.casefold().startswith(p.casefold()+',') or x.casefold().startswith(p.casefold()+':')],key=str.casefold)
-              if vals: groups[p]=vals; used.update(vals)
-          groups['Övriga kompetenser']=sorted([x for x in skills if x not in used],key=str.casefold)
-          out={'skills':sorted(skills,key=str.casefold),'byOccupation':by_occ,'groups':groups}
+          def walk_headlines(nodes):
+              for n in nodes or []:
+                  occ=n.get('preferred_label') or n.get('label') or n.get('name')
+                  for s in n.get('related',[]) or []:
+                      if s.get('type')!='skill' or not s.get('preferred_label'): continue
+                      skill=s['preferred_label']
+                      skills[skill]=s.get('id','')
+                      br=s.get('broader') or []
+                      headline=(br[0].get('preferred_label') if br else None) or 'Övriga kompetensord'
+                      groups.setdefault(headline,set()).add(skill)
+                  walk_headlines(n.get('narrower',[]))
+          walk_headlines(headline_src.get('data',{}).get('concepts',[]))
+          clean_groups={}
+          for k,v in groups.items():
+              clean_groups[k]=sorted(v,key=str.casefold)
+          # Keep the catch-all category last and keep the category list readable.
+          ordered={k:clean_groups[k] for k in sorted(clean_groups,key=str.casefold) if k!='Övriga kompetensord'}
+          if 'Övriga kompetensord' in clean_groups: ordered['Övriga kompetensord']=clean_groups['Övriga kompetensord']
+          out={'skills':sorted(skills,key=str.casefold),'byOccupation':by_occ,'groups':ordered}
           json.dump(out,open('data/competencies.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
-          print('Imported',len(skills),'skills and',len(by_occ),'occupations')
+          print('Imported',len(skills),'skills,',len(by_occ),'occupations and',len(ordered),'skill categories')
           PY
 
       - name: Setup Pages
