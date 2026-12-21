@@ -1215,10 +1215,10 @@ nkCompRenderReal=function(target,q){
   nkCompCategoryOrder(groups).forEach(cat=>{
     const hits=(groups[cat]||[]).filter(x=>!q||x.toLowerCase().includes(q));
     if(!hits.length)return;
-    h+='<div class="nk-real-cat"><button type="button" class="nk-real-cat-row" onclick="this.parentElement.classList.toggle(\\'open\\')"><span>'+afEsc(cat)+'</span><span class="nk-real-chevron">›</span></button><div class="nk-real-sub">';
+    h+='<div class="nk-real-cat"><button type="button" class="nk-real-cat-row" onclick="this.parentElement.classList.toggle(\'open\')"><span>'+afEsc(cat)+'</span><span class="nk-real-chevron">›</span></button><div class="nk-real-sub">';
     hits.forEach(x=>{
       const s=sel.includes(x);
-      h+='<button type="button" class="nk-comp-chip '+(s?'selected':'')+'" data-comp="'+afEsc(x)+'" onclick="nkCompToggleReal(this,\\''+target+'\\',event)">'+afEsc(x)+(s?' ✓':'')+'</button>';
+      h+='<button type="button" class="nk-comp-chip '+(s?'selected':'')+'" data-comp="'+afEsc(x)+'" onclick="nkCompToggleReal(this,\''+target+'\',event)">'+afEsc(x)+(s?' ✓':'')+'</button>';
     });
     h+='</div></div>';
   });
